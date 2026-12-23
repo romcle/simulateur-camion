@@ -1,0 +1,16 @@
+# MATLAB
+*.asv
+*.m~
+slprj/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+rapport/rapport.pdf
+
+# Windows
+Thumbs.db
+desktop.ini

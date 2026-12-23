@@ -1,0 +1,561 @@
+\documentclass[11pt,a4paper]{article}
+
+% =========================================================
+% PACKAGES
+% =========================================================
+\usepackage{iftex}
+\ifPDFTeX            % pdfLaTeX (Overleaf)
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else               % Tectonic / XeLaTeX
+  \usepackage{fontspec}
+\fi
+\usepackage[english,french]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{csquotes}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{listings}
+
+\lstset{
+    language=Matlab,
+    basicstyle=\ttfamily\small,
+    commentstyle=\color{green!40!black},
+    keywordstyle=\color{blue},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible,
+    literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ê}{{\^e}}1
+}
+
+% =========================================================
+% MISE EN PAGE
+% =========================================================
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Simulation d'un camion en virage}
+\fancyhead[R]{\thepage}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={Simulation du comportement d'un camion en virage},
+    pdfauthor={CLERC Romain, ARMATA Florian}
+}
+
+% =========================================================
+% INFORMATIONS A PERSONNALISER
+% =========================================================
+\newcommand{\univname}{Université de Toulon}
+\newcommand{\schoolname}{SeaTech}
+\newcommand{\reporttitle}{Simulation du comportement d'un camion en virage}
+\newcommand{\reportsubtitle}{Projet de performance et comportement dynamique des véhicules}
+\newcommand{\authorname}{CLERC Romain et ARMATA Florian}
+\newcommand{\formation}{SeaTech 2A, SYSMER}
+\newcommand{\teachername}{M. RICHIER}
+\newcommand{\dateofreport}{\today}
+
+% =========================================================
+% DEBUT DU DOCUMENT
+% =========================================================
+\begin{document}
+
+% =========================================================
+% PAGE DE GARDE
+% =========================================================
+\begin{titlepage}
+    \centering
+
+    \vspace*{1cm}
+
+    {\Large \textbf{\univname}\par}
+    \vspace{0.3cm}
+    {\large \schoolname\par}
+
+    \vspace{2cm}
+
+    % Logos éventuels :
+    % \includegraphics[width=0.2\textwidth]{logo_utln.png}\hfill
+    % \includegraphics[width=0.2\textwidth]{logo_seatech.png}
+
+    \vspace{1.5cm}
+
+    {\Huge \textbf{\reporttitle}\par}
+    \vspace{0.5cm}
+    {\Large \textit{\reportsubtitle}\par}
+
+    \vspace{2cm}
+
+    \begin{tabular}{rl}
+        \textbf{Auteurs :} & \authorname \\
+        \textbf{Formation :} & \formation \\
+        \textbf{Encadrant / Enseignant :} & \teachername \\
+        \textbf{Date :} & \dateofreport \\
+    \end{tabular}
+
+    \vfill
+
+    {\large Année universitaire 2025--2026\par}
+\end{titlepage}
+
+% =========================================================
+% RESUME EN ANGLAIS
+% =========================================================
+\selectlanguage{english}
+\section*{Abstract}
+The course case was a passenger car; we picked instead a loaded two-axle rigid truck of 18~t with a 5~m wheelbase, and ran it through a constant-speed turn with the single-track model. The driver turns a steering wheel, and an estimated steering ratio of 22 gives the road-wheel angle. Starting from a no-slip kinematic model, which gives the path the driver wants, we add tyre slip with a linear model, then a grip limit with a saturated law and the Kiencke--Nielsen law. The truck understeers: its yaw gain sits 9~\% below the kinematic value at 50~km/h and 24~\% below at 90~km/h, yet it stays stable at any speed. The road surface matters far more. On snow the truck turns at only 57~\% of what the wheel asks for, and on ice at 15~\%. One MATLAB window holds the inputs and four plots, in degrees, degrees per second and km/h.
+
+\textbf{Keywords:} bicycle model, truck, understeer, tyre saturation, Kiencke--Nielsen, MATLAB
+
+% =========================================================
+% RESUME EN FRANCAIS
+% =========================================================
+\selectlanguage{french}
+\section*{Résumé}
+Le sujet proposait une voiture ; nous avons pris un camion porteur à deux essieux, chargé à 18~t pour 5~m d'empattement, et nous le faisons tourner à vitesse constante avec le modèle bicyclette. Le conducteur agit sur le volant, et un rapport de direction estimé à 22 donne l'angle des roues. Partant d'un modèle cinématique sans glissement, qui fournit la trajectoire voulue, nous ajoutons la dérive des pneus avec un modèle linéaire, puis leur limite d'adhérence avec une loi saturée et la loi de Kiencke--Nielsen. Le camion sous-vire : son gain en lacet reste inférieur de 9~\% au gain cinématique à 50~km/h et de 24~\% à 90~km/h, sans jamais devenir instable. Le sol pèse bien plus lourd. Sur neige, le camion ne tourne qu'à 57~\% de ce que demande le volant ; sur verglas, à 15~\%. Une fenêtre MATLAB regroupe les réglages et quatre graphes, en degrés, degrés par seconde et km/h.
+
+\textbf{Mots-clés :} modèle bicyclette, camion, sous-virage, saturation du pneu, Kiencke--Nielsen, MATLAB
+
+\newpage
+
+% =========================================================
+% TABLE DES MATIERES
+% =========================================================
+\tableofcontents
+\newpage
+
+% =========================================================
+% INTRODUCTION
+% =========================================================
+\section{Introduction}
+
+Un camion chargé ne tourne pas comme une voiture : il pèse quatorze fois plus, son empattement est deux fois plus long et son centre de gravité se trouve plus près de l'essieu arrière. Chacun de ces écarts touche la réponse au volant, d'où notre choix d'un camion plutôt que du véhicule léger proposé par le sujet.
+
+\subsection{Contexte et état de l'art}
+
+Le comportement en virage d'un véhicule se décrit d'abord dans le plan horizontal, par la vitesse de lacet, c'est-à-dire la vitesse de rotation autour de l'axe vertical, et par l'angle de dérive, l'écart entre la direction de la vitesse et l'axe du véhicule. Le modèle bicyclette regroupe les deux roues d'un même essieu en une seule roue placée sur l'axe du véhicule. Il garde deux degrés de liberté et suffit pour étudier le sous-virage, le survirage et la stabilité.
+
+Les efforts qui font tourner le véhicule naissent au contact entre le pneu et le sol. Tant que la dérive reste faible, l'effort latéral lui est proportionnel, avec une rigidité de dérive $C$ ; plus loin, il plafonne puis redescend. Pacejka a tiré de ce constat des lois empiriques très complètes, alors que Kiencke et Nielsen se contentent d'une forme issue des travaux de Burckhardt, où trois coefficients suffisent à décrire un sol. Le sujet propose cette seconde loi.
+
+\subsection{Objectif du rapport}
+
+Nous cherchons à prédire la trajectoire, la vitesse de lacet et les dérives d'un camion chargé pour un angle au volant donné, puis à mesurer ce que change chaque hypothèse sur le pneu. Le simulateur doit aussi être utilisable : une seule fenêtre, les paramètres à gauche, les courbes à droite, et des sorties en degrés, degrés par seconde et km/h.
+
+\subsection{Organisation du rapport}
+
+Nous construisons les modèles un par un en Section~\ref{sec:dev}, en disant chaque fois ce qui manquait au précédent ; les simulations et leur discussion viennent en Section~\ref{sec:results}, et la Section~\ref{sec:conclusion} dit ce que nous retenons et ce qu'il manque encore. Les extraits de code sont en annexe.
+
+% =========================================================
+% DEVELOPPEMENT
+% =========================================================
+\section{Développement}
+\label{sec:dev}
+
+Nous avons construit le simulateur par étages, chaque modèle reprenant le précédent avec une hypothèse en moins, si bien qu'une courbe qui change désigne directement l'hypothèse responsable.
+
+\subsection{Présentation du problème}
+
+\subsubsection{Le véhicule}
+
+Nous n'avions pas de fiche technique de camion. Nous avons donc estimé chaque paramètre à partir d'ordres de grandeur, et le raisonnement est noté en commentaire dans le script. Le Tableau~\ref{tab:camion} les regroupe pour un porteur à deux essieux de 19~t de PTAC, presque plein.
+
+\begin{table}[H]
+    \centering
+    \caption{Paramètres estimés du camion.}
+    \label{tab:camion}
+    \begin{tabular}{llll}
+        \toprule
+        Grandeur & Symbole & Valeur & Justification \\
+        \midrule
+        Masse & $m$ & 18\,000~kg & porteur de 19~t presque plein \\
+        Inertie en lacet & $I_z$ & 130\,000~kg.m$^2$ & bloc de 9~m $\times$ 2,5~m : $m(9^2+2{,}5^2)/12$ \\
+        CdG -- essieu avant & $L_f$ & 3,0~m & 40~\% de la charge sur l'avant \\
+        CdG -- essieu arrière & $L_r$ & 2,0~m & 60~\% sur l'arrière \\
+        Rigidité avant & $C_f$ & 450\,000~N/rad & 2 pneus de 35~kN \\
+        Rigidité arrière & $C_r$ & 800\,000~N/rad & 4 pneus jumelés de 26~kN \\
+        Rapport de direction & $r$ & 22 & 990° au volant pour 45° à la roue \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Les charges statiques valent $F_{zf} = mgL_r/L = 70\,600$~N à l'avant et $F_{zr} = mgL_f/L = 105\,900$~N à l'arrière. Pour les rigidités, nous avons pris un effort latéral d'environ 0,12 fois la charge du pneu par degré de dérive, ce qui donne 240~kN/rad par pneu avant et 200~kN/rad par pneu arrière. L'essieu arrière porte des roues jumelées, soit quatre pneus : c'est ce qui rend $C_r$ presque deux fois plus grand que $C_f$, alors qu'une voiture a des rigidités voisines à l'avant et à l'arrière.
+
+\subsubsection{Hypothèses et notations}
+
+\begin{itemize}[itemsep=0pt]
+    \item la vitesse $u$ du centre de gravité G reste constante, sans freinage ni accélération ;
+    \item les angles restent petits, ce qui autorise $\sin x \approx x$ et $\cos x \approx 1$ dans le modèle dynamique ;
+    \item les charges sur les essieux restent les charges statiques : pas de transfert de charge, pas de roulis ;
+    \item seule la roue avant braque, d'un angle $\beta$.
+\end{itemize}
+
+Le repère $R_0$ est lié au sol et le repère $R_1$ au camion. On note $\theta$ le cap, $\dot\theta$ la vitesse de lacet, $\delta$ la dérive au centre de gravité, angle entre la vitesse de G et l'axe du camion, et $\delta_f$, $\delta_r$ les dérives des pneus avant et arrière ; la Figure~\ref{fig:schema} les représente.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=1.1, >={Stealth}]
+        % axe du camion
+        \draw[thick] (0,0) -- (5,0);
+        % roue arriere
+        \draw[line width=3pt] (-0.4,0) -- (0.4,0);
+        % roue avant braquee de beta
+        \draw[line width=3pt, rotate around={20:(5,0)}] (4.6,0) -- (5.4,0);
+        \draw[dashed] (5,0) -- (6.2,0);
+        \draw[->] (6,0) arc (0:20:1) node[midway, right] {$\beta$};
+        % CdG
+        \fill (2,0) circle (2.5pt) node[below left] {G};
+        % vitesse de G
+        \draw[->, thick, blue] (2,0) -- ++(10:1.8) node[above] {$\vec{u}$};
+        \draw[->, blue] (3.2,0) arc (0:10:1.2) node[midway, right] {$\delta$};
+        % cotes
+        \draw[<->] (0,-0.7) -- (2,-0.7) node[midway, below] {$L_r$};
+        \draw[<->] (2,-0.7) -- (5,-0.7) node[midway, below] {$L_f$};
+        % repere R1
+        \draw[->] (2,0) -- (2,1.2) node[left] {$y_1$};
+        \node at (5.6,-0.9) {$x_1$};
+        % repere R0
+        \draw[->] (-1.5,-1.5) -- (-0.7,-1.5) node[below] {$X_0$};
+        \draw[->] (-1.5,-1.5) -- (-1.5,-0.7) node[left] {$Y_0$};
+        \draw[->, gray] (-0.2,0.6) arc (90:40:0.6);
+        \node[gray] at (0.3,0.9) {$\dot\theta$};
+    \end{tikzpicture}
+    \caption{Modèle bicyclette : les deux roues d'un essieu sont ramenées sur l'axe du camion. La roue avant braque de $\beta$, la vitesse de G fait l'angle $\delta$ avec l'axe $x_1$.}
+    \label{fig:schema}
+\end{figure}
+
+\subsubsection{Du volant à la roue}
+
+Le conducteur tourne un volant, pas une roue. Un camion a une direction plus démultipliée qu'une voiture : il faut environ 2,75 tours de volant (990°) pour amener les roues à 45° en butée, d'où un rapport $r = 990/45 = 22$. L'angle de braquage roue vaut donc
+\begin{equation}
+    \beta = \frac{\alpha_{\text{volant}}}{r}.
+\end{equation}
+Nous avons laissé ce rapport fixe dans l'interface : c'est une caractéristique du camion, pas une commande du conducteur. Avec 90° au volant, la roue braque de 4,09°.
+
+\subsection{Méthodologie}
+
+\subsubsection{Modèle cinématique}
+
+On commence par supposer que les pneus roulent sans glisser. La vitesse de chaque roue est alors portée par son plan, et les perpendiculaires aux deux roues se coupent au centre instantané de rotation, ou CIR. La géométrie suffit à tout calculer :
+\begin{equation}
+    \delta = \arctan\!\left(\frac{L_r \tan\beta}{L}\right), \qquad
+    \dot\theta = \frac{u\cos\delta}{L}\tan\beta, \qquad
+    \begin{cases}
+        \dot X_G = u\cos(\theta+\delta)\\
+        \dot Y_G = u\sin(\theta+\delta)
+    \end{cases}
+\end{equation}
+Ni la masse ni les pneus n'interviennent : on obtient la trajectoire que le conducteur demande, d'où son rôle de référence dans toutes les comparaisons. Pour 4,09° de braquage, le CIR est à $L/\tan\beta = 69{,}9$~m de l'essieu arrière.
+
+\subsubsection{Modèle dynamique linéaire}
+
+Un pneu qui transmet un effort latéral dérive forcément : le modèle cinématique ignore cela. Nous écrivons donc le principe fondamental de la dynamique en latéral et le théorème du moment dynamique en lacet :
+\begin{equation}
+    m\,u\,(\dot\delta + \dot\theta) = F_f + F_r, \qquad
+    I_z\,\ddot\theta = L_f F_f - L_r F_r .
+    \label{eq:pfd}
+\end{equation}
+Les dérives des pneus se déduisent de la vitesse de chaque essieu :
+\begin{equation}
+    \delta_f = \delta + \frac{L_f\dot\theta}{u} - \beta, \qquad
+    \delta_r = \delta - \frac{L_r\dot\theta}{u}.
+    \label{eq:derives}
+\end{equation}
+Avec un pneu linéaire, $F_f = -C_f\delta_f$ et $F_r = -C_r\delta_r$. En remplaçant dans \eqref{eq:pfd}, on obtient un système d'état d'ordre 2, $\dot x = A x + B\beta$ avec $x = [\dot\theta\ \ \delta]^T$ :
+\begin{equation}
+    A = \begin{bmatrix}
+        -\dfrac{L_f^2C_f + L_r^2C_r}{u I_z} & \dfrac{L_rC_r - L_fC_f}{I_z}\\[3mm]
+        \dfrac{L_rC_r - L_fC_f}{m u^2} - 1 & -\dfrac{C_f + C_r}{m u}
+    \end{bmatrix},
+    \qquad
+    B = \begin{bmatrix} \dfrac{L_fC_f}{I_z}\\[3mm] \dfrac{C_f}{m u}\end{bmatrix}.
+\end{equation}
+
+\subsubsection{Stabilité}
+
+Le système est stable si les deux valeurs propres de $A$ ont une partie réelle négative. La trace de $A$ est toujours négative. Le déterminant se simplifie en
+\begin{equation}
+    \det A = \frac{C_fC_rL^2}{m u^2 I_z} + \frac{\varepsilon_1}{I_z},
+    \qquad \varepsilon_1 = L_rC_r - L_fC_f .
+\end{equation}
+Si $\varepsilon_1 > 0$, le déterminant est positif à toute vitesse et le véhicule est sous-vireur. Si $\varepsilon_1 < 0$, il s'annule pour la vitesse critique $u_{crit} = \sqrt{C_fC_rL^2/(m(L_fC_f - L_rC_r))}$, au-delà de laquelle le véhicule survireur devient instable. Pour notre camion, $\varepsilon_1 = 2 \times 800\,000 - 3 \times 450\,000 = 250\,000$~N : il est sous-vireur et la vitesse critique n'existe pas. Le script ne calcule d'ailleurs $u_{crit}$ que si $\varepsilon_1 < 0$, sinon la racine serait celle d'un nombre négatif.
+
+Avec un centre de gravité plus près de l'arrière ($L_f > L_r$), on aurait pu s'attendre au survirage ; ce sont les roues jumelées, qui donnent à l'arrière une rigidité presque double, qui ramènent le camion du côté sous-vireur.
+
+En régime permanent, le gain en lacet vaut
+\begin{equation}
+    \frac{\dot\theta}{\beta} = \frac{u}{L + K u^2}, \qquad K = \frac{m}{L}\left(\frac{L_r}{C_f} - \frac{L_f}{C_r}\right) = 0{,}143~\text{°/(m/s}^2\text{)}.
+    \label{eq:gain}
+\end{equation}
+Le gradient de sous-virage $K$ est positif, comme $\varepsilon_1$.
+
+\subsubsection{Contact pneumatique non linéaire}
+
+Le pneu linéaire peut transmettre un effort aussi grand qu'on veut, ce qui est faux. Nous avons testé deux corrections.
+
+\paragraph{Pneu saturé.} L'effort reste linéaire mais il est borné par l'adhérence : $F = \max(\min(-C\delta, \mu F_z), -\mu F_z)$. Avec $\mu = 1$, l'avant sature à $\mu F_{zf}/C_f = 9{,}0$° de dérive et l'arrière à $\mu F_{zr}/C_r = 7{,}6$°. Comme l'avant dérive environ 1,2 fois plus que l'arrière, les deux essieux arrivent à leur limite presque en même temps ; on verra en section~\ref{sec:results} que c'est le tête-à-queue qui l'emporte.
+
+\paragraph{Kiencke--Nielsen.} Le coefficient d'adhérence dépend du glissement $s$, pris ici égal à $|\delta|$, et de la vitesse :
+\begin{equation}
+    \mu(s, u) = \left[c_1\left(1 - e^{-c_2 s}\right) - c_3 s\right] e^{-c_4 s u},
+    \qquad F = -\operatorname{sign}(\delta)\,\mu(|\delta|, u)\,F_z .
+\end{equation}
+Les coefficients $c_1$, $c_2$, $c_3$ dépendent du sol, et $c_4 = 0{,}03$~s/m. La Figure~\ref{fig:mu} montre que chaque sol a un pic : 1,10 vers 8° sur asphalte sec, 0,19 vers 3° sur neige, 0,05 vers 1° sur verglas. Passé le pic, plus de dérive donne moins d'effort.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{figures/f09_mu_sols.pdf}
+    \caption{Adhérence de Kiencke--Nielsen à 50~km/h pour les cinq sols.}
+    \label{fig:mu}
+\end{figure}
+
+\subsubsection{Intégration numérique et arrêt de la simulation}
+
+Les équations sont intégrées par la méthode d'Euler explicite avec un pas $dt = 0{,}01$~s. À 50~km/h, les valeurs propres du modèle linéaire valent $-4{,}51 \pm 1{,}24\,i$ ; le produit $dt\,|\lambda| \approx 0{,}05$ reste très inférieur à la limite de stabilité d'Euler, qui est de 2. Le pas est donc largement suffisant.
+
+Les équations reposent sur l'hypothèse des petits angles. Quand une dérive dépasse 30°, nous arrêtons la simulation et l'interface affiche « tête-à-queue » avec l'instant correspondant. Continuer le calcul donnerait des angles de plusieurs dizaines de degrés qui n'ont plus de sens physique.
+
+\subsubsection{Interface}
+
+Tout le simulateur tient dans la fenêtre MATLAB de la Figure~\ref{fig:interface}. À gauche, on règle l'angle au volant, la vitesse, l'adhérence du pneu saturé, le sol et la durée, puis on clique sur « Simuler ». À droite, quatre graphes superposent les quatre modèles : trajectoire du centre de gravité, vitesse de lacet en °/s, dérives avant et arrière en degrés, vitesse latérale dans $R_1$ en km/h. Le texte sous le bouton rappelle $\varepsilon_1$, le comportement et les valeurs finales.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/interface_sec.png}
+    \caption{Interface du simulateur : 90° au volant, 50~km/h, asphalte sec.}
+    \label{fig:interface}
+\end{figure}
+
+% =========================================================
+% RESULTATS
+% =========================================================
+\section{Résultats et discussion}
+\label{sec:results}
+
+Sauf mention contraire, le camion roule à 50~km/h sur asphalte sec avec $\mu = 1$ pour le pneu saturé, et chaque simulation dure 10~s.
+
+\subsection{Présentation des résultats}
+
+\subsubsection{Petit braquage : les modèles se rejoignent}
+
+Avec 44° au volant, soit 2° à la roue, les dérives restent autour de 1°, bien trop peu pour approcher la limite du pneu saturé, qui donne donc exactement la même courbe que le pneu linéaire. Le modèle cinématique demande 5,56~°/s et le modèle linéaire n'en atteint que 5,07, comme le montre la Figure~\ref{fig:petit}. Leur rapport, 0,912, est celui que prévoit le facteur $1/(1 + K u^2/L)$ tiré de \eqref{eq:gain} : simulation et calcul à la main tombent d'accord.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f01_traj_petit.pdf}
+        \caption{Trajectoire}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f02_lacet_petit.pdf}
+        \caption{Vitesse de lacet}
+    \end{subfigure}
+    \caption{44° au volant, soit 2° à la roue, 50~km/h. Le camion réel tourne un peu moins que le camion sans glissement.}
+    \label{fig:petit}
+\end{figure}
+
+\subsubsection{Braquage moyen : le sous-virage}
+
+À 90° au volant, soit 4,09° à la roue, le modèle linéaire se stabilise en 0,63~s environ à 10,36~°/s, contre 11,38~°/s pour le modèle cinématique, sur la Figure~\ref{fig:moyen}. Le régime permanent calculé directement, $x = -A^{-1}B\beta$, redonne 10,36~°/s. Puisque le camion tourne moins vite que prévu, son rayon dépasse les 69,9~m de la géométrie et le conducteur doit braquer davantage pour tenir le virage, ce qui est précisément le sous-virage.
+
+Les dérives finales valent $-2{,}30$° à l'avant et $-1{,}94$° à l'arrière. L'avant dérive plus que l'arrière, ce qui est cohérent avec $\varepsilon_1 > 0$ : l'essieu le moins rigide par rapport à sa charge est l'avant. L'accélération latérale atteint 2,51~m/s$^2$.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f03_traj_moyen.pdf}
+        \caption{Trajectoire}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f04_lacet_moyen.pdf}
+        \caption{Vitesse de lacet}
+    \end{subfigure}
+
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f05_derives_moyen.pdf}
+        \caption{Dérives avant et arrière}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f06_vy_moyen.pdf}
+        \caption{Vitesse latérale dans $R_1$}
+    \end{subfigure}
+    \caption{90° au volant, soit 4,09° à la roue, 50~km/h, asphalte sec.}
+    \label{fig:moyen}
+\end{figure}
+
+D'un modèle à l'autre, la vitesse latérale change de signe. Sans glissement, la vitesse de G pointe vers l'intérieur du virage et $v_{y1}$ vaut $+1{,}4$~km/h ; avec le pneu linéaire, elle tombe à $-0{,}39$~km/h, parce que l'arrière dérive vers l'extérieur et entraîne le centre de gravité, ce qui fait passer $\delta$ du côté négatif.
+
+\subsubsection{Effet de la vitesse}
+
+La Figure~\ref{fig:gain} montre que le sous-virage dépend du carré de la vitesse. Le gain en lacet linéaire vaut 91~\% du gain cinématique à 50~km/h, 76~\% à 90~km/h et 61~\% à 130~km/h. Pour un camion limité à 90~km/h, la perte reste donc d'un quart.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{figures/f10_gain_lacet.pdf}
+    \caption{Gain en lacet en régime permanent, sans glissement et avec pneu linéaire.}
+    \label{fig:gain}
+\end{figure}
+
+\subsubsection{Saturation du pneu}
+
+Nous avons augmenté l'angle au volant par pas de 20° à 50~km/h. Jusqu'à 360° au volant, soit 16,4° à la roue, le pneu saturé atteint un régime stable, à 41,3~°/s. À 380°, le camion part en tête-à-queue au bout de 9,86~s, et à 400° au bout de 8,39~s. Ce seuil correspond à une accélération latérale d'environ 10~m/s$^2$, c'est-à-dire $\mu g$ : le pneu ne peut pas faire plus. Le camion ne part pas tout droit, il tourne sur lui-même, ce qui montre que l'arrière a perdu son adhérence : une fois l'essieu arrière saturé, rien ne retient plus la rotation en lacet.
+
+\subsubsection{Comparaison des sols}
+
+La Figure~\ref{fig:sols} compare les cinq sols avec la loi de Kiencke--Nielsen, à 90° puis à 180° au volant. Le Tableau~\ref{tab:sols} reprend les vitesses de lacet finales.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f07_lacet_sols_90.pdf}
+        \caption{Lacet, 90° au volant}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f07_lacet_sols_180.pdf}
+        \caption{Lacet, 180° au volant}
+    \end{subfigure}
+
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f08_traj_sols_90.pdf}
+        \caption{Trajectoire, 90° au volant}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \includegraphics[width=\textwidth]{figures/f08_traj_sols_180.pdf}
+        \caption{Trajectoire, 180° au volant}
+    \end{subfigure}
+    \caption{Influence du sol avec le modèle de Kiencke--Nielsen, 50~km/h.}
+    \label{fig:sols}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{Vitesse de lacet finale en °/s selon le sol, 50~km/h.}
+    \label{tab:sols}
+    \begin{tabular}{lcc}
+        \toprule
+        Sol & 90° au volant & 180° au volant \\
+        \midrule
+        Cinématique (référence) & 11,38 & 22,85 \\
+        Asphalte sec & 11,36 & 22,73 \\
+        Asphalte mouillé & 11,36 & 22,73 \\
+        Pavés mouillés & 11,36 & 11,37 \\
+        Neige & 6,51 & 7,17 \\
+        Verglas & 1,73 & 1,88 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Sur asphalte, sec ou mouillé, le camion suit presque la trajectoire demandée. Sur pavés mouillés, il la suit à 90° mais plus à 180°, où la vitesse de lacet est divisée par deux. Sur neige et sur verglas, il tourne à peine, quel que soit l'angle au volant : doubler le braquage fait passer le lacet de 6,51 à 7,17~°/s sur neige, et ne change presque rien sur verglas. Le pneu avant a dépassé son pic d'adhérence, et braquer plus ne sert à rien. La Figure~\ref{fig:mouille} montre l'interface dans le cas de l'asphalte mouillé à 180°.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/interface_mouille.png}
+    \caption{Interface : 180° au volant, soit 8,18° à la roue, 50~km/h, asphalte mouillé. Les courbes du pneu linéaire et du pneu saturé sont confondues.}
+    \label{fig:mouille}
+\end{figure}
+
+\subsection{Analyse et discussion}
+
+\paragraph{Pourquoi Kiencke--Nielsen colle au cinématique sur sol sec.} Sur asphalte sec, la loi de Kiencke--Nielsen donne 11,36~°/s, plus que les 10,36~°/s du pneu linéaire et presque autant que le modèle sans glissement. La pente à l'origine de la loi vaut $c_1c_2F_z$, soit $1{,}28 \times 24{,}0 \times 70\,600 \approx 2{,}2 \cdot 10^6$~N/rad pour l'essieu avant, environ cinq fois notre $C_f$. Les coefficients de Burckhardt ont été établis pour le glissement longitudinal ; appliqués à la dérive, ils donnent un pneu bien plus rigide que celui que nous avons estimé. Nos deux modèles de pneu ne décrivent donc pas le même pneu, et une comparaison à pneu égal demanderait de recaler $C_f$ et $C_r$ sur la pente de Kiencke--Nielsen, ou l'inverse.
+
+Le pneu saturé, lui, ne change rien avant les grands angles : avec 7~t sur l'essieu avant, la limite $\mu F_z$ est si haute qu'il reste confondu avec le pneu linéaire jusqu'à 16° de braquage roue.
+
+Reste un phénomène que le modèle ne voit pas du tout. À 180° au volant sur sol sec, le modèle linéaire donne 20,7~°/s, soit une accélération latérale de 5,0~m/s$^2$. Un calcul statique simple, avec une voie $e = 2{,}0$~m et un centre de gravité à $h = 1{,}8$~m, place le renversement à $g\,e/(2h) \approx 5{,}5$~m/s$^2$, et le roulis des suspensions abaisse encore ce seuil en pratique. Sur sol sec, notre camion se renverserait donc avant de glisser, ce que le modèle bicyclette, sans roulis ni transfert de charge, ne peut pas prévoir. Pour un camion, c'est la principale limite de ce travail.
+
+\paragraph{Fiabilité des paramètres.} Tous les paramètres du Tableau~\ref{tab:camion} sont estimés. Le signe de $\varepsilon_1$ en dépend directement : sans roues jumelées, avec $C_r = 450\,000$~N/rad, on aurait $\varepsilon_1 = -450\,000$~N et un camion survireur. Le résultat « stable à toute vitesse » vaut donc pour un porteur à roues jumelées, pas pour n'importe quel camion.
+
+% =========================================================
+% CONCLUSION
+% =========================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Nous avons simulé un camion porteur chargé en virage, en partant d'un modèle géométrique et en ajoutant pas à pas la dérive des pneus, puis leur limite d'adhérence. Le camion est sous-vireur grâce à ses roues jumelées arrière ; il perd 9~\% de gain en lacet à 50~km/h et 24~\% à 90~km/h par rapport au cas sans glissement, et il reste stable à toute vitesse. Au-delà de quelques degrés de dérive, les lois non linéaires montrent que c'est le sol qui fixe la réponse : sur neige ou sur verglas, braquer plus ne fait presque plus tourner le camion.
+
+Le simulateur a deux limites que nous avons identifiées. Les coefficients de Kiencke--Nielsen donnent un pneu bien plus rigide que notre pneu linéaire, ce qui fausse la comparaison entre les deux. Et le modèle plan ignore le roulis, alors qu'un camion se renverse souvent avant de glisser. Ajouter un degré de liberté en roulis et le transfert de charge entre les roues gauche et droite serait la suite logique ; on pourrait aussi laisser la vitesse varier pour étudier un freinage en virage.
+
+% =========================================================
+% GLOSSAIRE
+% =========================================================
+\section*{Glossaire}
+\addcontentsline{toc}{section}{Glossaire}
+
+\begin{description}[leftmargin=2.5cm,style=nextline]
+    \item[CIR] Centre instantané de rotation : point autour duquel tout le véhicule tourne à un instant donné.
+    \item[Dérive] Angle entre la direction de la vitesse d'un point, pneu ou centre de gravité, et l'axe du véhicule.
+    \item[Lacet] Rotation du véhicule autour de l'axe vertical.
+    \item[Rigidité de dérive] Pente de la courbe effort latéral / angle de dérive à l'origine, en N/rad.
+    \item[Rapport de direction] Rapport entre l'angle au volant et l'angle de braquage des roues.
+    \item[Sous-virage] Le véhicule tourne moins que ce que la géométrie prévoit ; le conducteur doit braquer plus.
+    \item[Survirage] Le véhicule tourne plus que prévu ; au-delà d'une vitesse critique, il devient instable.
+\end{description}
+
+% =========================================================
+% ANNEXES
+% =========================================================
+\appendix
+
+\section{Annexe A : extraits du code MATLAB}
+
+Le script complet est \texttt{robter\_sols.m}. Les paramètres du camion sont regroupés dans la structure \texttt{veh}, et la fonction \texttt{simulation}, appelée par le bouton « Simuler », lit les champs de l'interface puis relance tous les modèles.
+
+\paragraph{Lecture de l'angle au volant.}
+\begin{lstlisting}
+angleVolant = str2double(get(h.volant, 'String'));
+rapport     = veh.rapport;
+vitesse     = str2double(get(h.vitesse, 'String'));
+u    = vitesse/3.6 * ones(1, N);                    % vitesse [m/s]
+beta = angleVolant/rapport*pi/180 * ones(1, N);     % braquage roue [rad]
+\end{lstlisting}
+
+\paragraph{Modèle dynamique linéaire.}
+\begin{lstlisting}
+x = zeros(2,N);
+for k = 1:N-1
+    x(:,k+1) = x(:,k) + dt*(calcA(u(k))*x(:,k) + calcB(u(k))*beta(k));
+end
+dThetaDyn = x(1,:);
+deltaDyn  = x(2,:);
+deltaR = deltaDyn - Lr * dThetaDyn ./ u;
+deltaF = deltaDyn + Lf * dThetaDyn ./ u - beta;
+\end{lstlisting}
+
+\paragraph{Efforts de Kiencke--Nielsen et arrêt en tête-à-queue.}
+\begin{lstlisting}
+if abs(deltaFK) > 30*pi/180 || abs(deltaRK) > 30*pi/180
+    tqKN = t(k);
+    break
+end
+F_fKN = -sign(deltaFK) * muKN(abs(deltaFK), u(k)) * Fzf;
+F_rKN = -sign(deltaRK) * muKN(abs(deltaRK), u(k)) * Fzr;
+ddThetaKN = (Lf*F_fKN - Lr*F_rKN)/Iz;
+dDeltaKN  = (F_fKN + F_rKN)/(m*u(k)) - dThetaK;
+xKN(:, k+1) = xKN(:, k) + dt*[ddThetaKN ; dDeltaKN];
+\end{lstlisting}
+
+\end{document}
